@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Convite Mentoria</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #37352f;
+            --border-color: #e9e9e6;
+            --input-bg: #f7f7f5;
+            --button-bg: #2383e2;
+            --button-hover: #1a6ab8;
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 1px 3px rgba(15, 15, 15, 0.05), 0 3px 6px rgba(15, 15, 15, 0.02);
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-color);
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #787774;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #787774;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            font-family: var(--font-stack);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #a4cdfe;
+            background-color: var(--bg-color);
+            box-shadow: 0 0 0 3px rgba(35, 131, 226, 0.15);
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            font-family: var(--font-stack);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--input-bg);
+            color: #5a5a57;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        .btn-enviar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--button-bg);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+            gap: 8px;
+        }
+
+        .btn-enviar:hover {
+            background-color: var(--button-hover);
+        }
+
+        .btn-enviar:active {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>Convite para Mentoria</h1>
+        <p class="subtitle">Insira o número do candidato para abrir o WhatsApp Web ou App com a mensagem padrão de agendamento.</p>
+        
+        <div class="form-group">
+            <label for="whatsapp">WhatsApp do Candidato</label>
+            <input type="text" id="whatsapp" placeholder="Ex: 21 99999-9999 ou 5521999999999" autocomplete="off">
+        </div>
+
+        <div class="form-group">
+            <label>Mensagem Fixa</label>
+            <textarea id="mensagem" readonly>Olá! Vim confirmar que já fiz a análise das suas respostas. 
+
+Agora você já pode agendar a primeira reunião da consultoria gratuita comigo! 🥳
+
+Acessa o link da minha agenda e escolhe o melhor dia e horário disponível pra você: 
+
+https://calendar.app.google/WnkYxZzKKt6M7fj2A
+
+Até logo! 🤩</textarea>
+        </div>
+
+        <button class="btn-enviar" onclick="enviarMensagem()">
+            Enviar Convite 🚀
+        </button>
+    </div>
+
+    <script>
+        function enviarMensagem() {
+            var inputNum = document.getElementById('whatsapp').value;
+            var mensagem = document.getElementById('mensagem').value;
+
+            // Remove tudo o que não for número (parênteses, traços, espaços)
+            var numLimpo = inputNum.replace(/\D/g, '');
+
+            if (!numLimpo) {
+                alert("Por favor, digite um número de WhatsApp válido.");
+                return;
+            }
+
+            // Se o usuário esqueceu de colocar o código do país (55), o código adiciona automaticamente
+            // Assume que números de celular no Brasil têm entre 10 e 11 dígitos (DDD + Número)
+            if (numLimpo.length === 10 || numLimpo.length === 11) {
+                numLimpo = '55' + numLimpo;
+            }
+
+            // Codifica a mensagem para o padrão de URLs do navegador
+            var mensagemCodificada = encodeURIComponent(mensagem);
+
+            // Monta o link da API oficial do WhatsApp
+            var linkFinal = "https://api.whatsapp.com/send?phone=" + numLimpo + "&text=" + mensagemCodificada;
+
+            // Abre o link em uma nova aba
+            window.open(linkFinal, '_blank');
+        }
+
+        // Permite enviar apertando 'Enter' dentro do input de número
+        document.getElementById('whatsapp').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                enviarMensagem();
+            }
+        });
+    </script>
+
+</body>
+</html>
